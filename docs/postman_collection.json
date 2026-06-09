@@ -1,0 +1,186 @@
+{
+  "info": {
+    "name": "GitHub Profile Analyzer API",
+    "description": "Complete Postman collection for the GitHub Profile Analyzer API.\n\nSet the `baseUrl` variable to your server URL (default: http://localhost:3000).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "username", "value": "torvalds", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Root",
+      "item": [
+        {
+          "name": "Welcome",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": [""] },
+            "description": "Returns API info and available endpoints."
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] },
+            "description": "Returns service health, uptime, and memory usage."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profiles",
+      "item": [
+        {
+          "name": "Analyze a GitHub Profile",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/analyze/{{username}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "analyze", "{{username}}"]
+            },
+            "description": "Fetches a GitHub user profile + all public repos, computes insights, and stores results in MySQL.\n\nRe-calling this endpoint refreshes the data and appends a new insight snapshot.\n\n**Returns 201** on success with the full profile + latest insights."
+          }
+        },
+        {
+          "name": "List All Stored Profiles",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles?page=1&limit=20&sort=updated_at&order=DESC",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "sort", "value": "updated_at", "description": "updated_at | created_at | username | followers | public_repos" },
+                { "key": "order", "value": "DESC", "description": "ASC | DESC" },
+                { "key": "search", "value": "", "disabled": true, "description": "Partial match on username, name, location" }
+              ]
+            },
+            "description": "Returns all stored profiles with their latest insight snapshot. Supports pagination, sorting, and text search."
+          }
+        },
+        {
+          "name": "List Profiles - Sorted by Followers",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles?sort=followers&order=DESC&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles"],
+              "query": [
+                { "key": "sort", "value": "followers" },
+                { "key": "order", "value": "DESC" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Profiles - Search",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles?search=linux&limit=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles"],
+              "query": [
+                { "key": "search", "value": "linux" },
+                { "key": "limit", "value": "5" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Single Profile",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{username}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "{{username}}"]
+            },
+            "description": "Returns a stored profile with up to 5 latest insight snapshots and 10 analysis history entries.\n\nReturns **404** if the profile has not been analyzed yet."
+          }
+        },
+        {
+          "name": "Get Stats Overview",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/stats/overview",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "stats", "overview"]
+            },
+            "description": "Returns aggregate statistics: total profiles, total followers, total repos, and top 5 profiles by stars and by followers."
+          }
+        },
+        {
+          "name": "Delete a Profile",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/{{username}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "{{username}}"]
+            },
+            "description": "Permanently removes a profile and all associated insights and history records (cascade delete).\n\nReturns **404** if not found."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Cases",
+      "item": [
+        {
+          "name": "404 - Unknown User",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/analyze/this-user-definitely-does-not-exist-xyz999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "analyze", "this-user-definitely-does-not-exist-xyz999"]
+            }
+          }
+        },
+        {
+          "name": "422 - Invalid Username",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/analyze/invalid--user!!",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "analyze", "invalid--user!!"]
+            }
+          }
+        },
+        {
+          "name": "404 - Profile Not Analyzed Yet",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/profiles/profile-not-yet-analyzed",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "profiles", "profile-not-yet-analyzed"]
+            }
+          }
+        },
+        {
+          "name": "404 - Unknown Route",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/nonexistent",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "nonexistent"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
